@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四色牌金額統計</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg: #f0ebe3;
+  --s1: #ffffff;
+  --s2: #f7f3ee;
+  --s3: #ede8e0;
+  --accent: #5b3f1e;
+  --accent2: #7a5430;
+  --accent-light: #c4956a;
+  --red: #d94f4f;
+  --green: #3aaa6e;
+  --border: #ddd5c8;
+  --border2: #ccc3b5;
+  --text: #3d2b1a;
+  --text2: #7a6652;
+  --text3: #a89880;
+  --win: #3aaa6e;
+  --lose: #d94f4f;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+.site-header {
+  background: #5b3f1e;
+  border-bottom: none;
+  padding: 16px 20px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.site-header h1 {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  background: none;
+  -webkit-background-clip: unset;
+  background-clip: unset;
+}
+
+.suits {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.suits span:nth-child(1){color:#ffb3b3}
+.suits span:nth-child(2){color:#ffe085}
+.suits span:nth-child(3){color:#a8e6c8}
+.suits span:nth-child(4){color:#a8cef0}
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 18px 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* CARD */
+.card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(91,63,30,0.07);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--s2);
+}
+
+.card-title {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.card-body { padding: 16px; min-width: 0; overflow: hidden; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: none;
+  font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.btn-gold {
+  background: #06c755;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(6,199,85,0.25);
+}
+.btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-ghost {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+
+.btn-danger {
+  background: rgba(217,79,79,0.1);
+  border: 1px solid rgba(217,79,79,0.3);
+  color: var(--red);
+}
+.btn-danger:hover { background: rgba(217,79,79,0.18); }
+
+/* MODE BUTTONS */
+.mode-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 13px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--s2);
+  font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+  color: var(--text2);
+  letter-spacing: 1px;
+}
+
+.mode-btn.shot-btn:hover,
+.mode-btn.shot-btn.active {
+  background: #fff0f0;
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.mode-btn.solo-btn:hover,
+.mode-btn.solo-btn.active {
+  background: #fffbee;
+  border-color: #d4900a;
+  color: #c07800;
+}
+
+/* DESC */
+.mode-desc {
+  font-size: 12px;
+  color: var(--text3);
+  letter-spacing: 1px;
+  margin-bottom: 16px;
+  padding: 10px 13px;
+  background: var(--s2);
+  border-radius: 8px;
+  border-left: 3px solid var(--accent2);
+  line-height: 1.8;
+}
+
+/* ── PLAYER AVATARS (Section 1) ── */
+.avatar-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: flex-start;
+}
+
+.avatar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+}
+
+.avatar-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: #d6c4b0;
+  border: 3px solid #c4a882;
+  transition: all 0.22s ease;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(91,63,30,0.15);
+  cursor: pointer;
+}
+
+.avatar-initial {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5b3f1e;
+  line-height: 1.2;
+  pointer-events: none;
+  user-select: none;
+  text-align: center;
+  word-break: break-all;
+  padding: 0 4px;
+  max-width: 52px;
+}
+
+.avatar-wrap.active .avatar-circle {
+  border-color: #5b3f1e;
+  box-shadow: 0 0 0 3px rgba(91,63,30,0.12), 0 2px 8px rgba(91,63,30,0.15);
+}
+
+.avatar-wrap.inactive .avatar-circle {
+  filter: grayscale(1) brightness(0.3);
+  border-color: rgba(255,255,255,0.05) !important;
+  box-shadow: none;
+}
+
+.avatar-wrap.inactive .avatar-name,
+.avatar-wrap.inactive .avatar-name input {
+  opacity: 0.3;
+}
+
+.avatar-name {
+  text-align: center;
+  transition: opacity 0.22s;
+}
+
+.avatar-name input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+  font-size: 13px;
+  text-align: center;
+  width: 64px;
+  outline: none;
+  padding: 2px 2px 4px;
+  transition: border-color 0.2s, opacity 0.22s;
+}
+
+.avatar-name input:focus { border-bottom-color: var(--accent); }
+
+.avatar-del {
+  position: absolute;
+  top: -3px; right: -3px;
+  width: 19px; height: 19px;
+  border-radius: 50%;
+  background: var(--s3);
+  border: 1px solid var(--border2);
+  color: var(--text3);
+  font-size: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  z-index: 2;
+}
+
+.avatar-del:hover {
+  background: var(--lose);
+  border-color: var(--lose);
+  color: #fff;
+}
+
+.avatar-off-badge {
+  position: absolute;
+  bottom: -1px; right: -1px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #3a3a3a;
+  border: 2px solid var(--s1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: #888;
+  pointer-events: none;
+  transition: opacity 0.22s;
+}
+
+.avatar-wrap.active .avatar-off-badge { opacity: 0; }
+.avatar-wrap.inactive .avatar-off-badge { opacity: 1; }
+
+/* Add player slot */
+.avatar-add-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.avatar-add {
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  border: 2px dashed var(--border2);
+  background: var(--s2);
+  color: var(--text3);
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.18s;
+}
+
+.avatar-add:hover {
+  border-color: var(--accent2);
+  color: var(--accent);
+  background: rgba(201,165,90,0.08);
+}
+
+.avatar-add-label {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 1px;
+}
+
+/* SECTION LABELS */
+.step-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text3);
+  margin-bottom: 9px;
+  text-transform: uppercase;
+}
+
+/* PLAYER CHIPS */
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  min-width: 0;
+  width: 100%;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text2);
+  font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 500;
+  min-width: 0;
+  max-width: 100%;
+  word-break: break-all;
+}
+
+.chip:hover { border-color: var(--border2); color: var(--text); }
+
+.chip.win {
+  border-color: var(--win);
+  color: var(--win);
+  background: rgba(76,175,122,0.12);
+}
+
+.chip.lose {
+  border-color: var(--lose);
+  color: var(--lose);
+  background: rgba(217,79,79,0.12);
+}
+
+.chip[disabled] {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* AMOUNT INPUT */
+.amount-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  min-width: 0;
+}
+
+.amount-label {
+  font-size: 12px;
+  color: var(--text2);
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.amount-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--s3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-input:focus { border-color: var(--accent); }
+
+/* DIVIDER */
+.step-div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 12px;
+  color: var(--text3);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+.step-div::before,.step-div::after {
+  content:''; flex:1; height:1px; background: var(--border);
+}
+
+/* PREVIEW */
+.preview-box {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.preview-title {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+
+.preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 3px 0;
+}
+
+.preview-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text2);
+}
+
+.preview-amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pos { color: var(--win); }
+.neg { color: var(--lose); }
+.zero { color: var(--text3); }
+
+/* RECORD ACTIONS */
+.record-actions { display: flex; gap: 10px; }
+
+/* ── STATS ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 10px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card.leading {
+  border-color: var(--accent2);
+}
+
+.stat-top-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 10px 10px 0 0;
+}
+
+.stat-name {
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.stat-score {
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-info {
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 4px;
+  letter-spacing: 1px;
+}
+
+.lead-badge {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--accent);
+  background: rgba(91,63,30,0.1);
+  padding: 2px 6px;
+  border-radius: 6px;
+  display: inline-block;
+  margin-bottom: 2px;
+}
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+thead th {
+  padding: 9px 10px;
+  text-align: center;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 1px;
+  background: var(--s2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+thead th:first-child { text-align: left; color: var(--text3); }
+
+tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #f5f0ea; }
+
+tbody td {
+  padding: 8px 10px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+tbody td:first-child {
+  text-align: left;
+  color: var(--text3);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+tfoot td {
+  padding: 11px 10px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  background: #f0ebe3;
+  border-top: 1.5px solid var(--border2);
+  font-variant-numeric: tabular-nums;
+}
+
+tfoot td:first-child {
+  text-align: left;
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.del-btn {
+  background: none;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+.del-btn:hover { color: var(--lose); }
+
+.type-badge {
+  display: inline-block;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+.badge-shot { background:rgba(217,79,79,0.15); color:#d94f4f; }
+.badge-solo { background:rgba(232,180,34,0.15); color:#e8b422; }
+
+.empty-row {
+  text-align: center;
+  color: var(--text3);
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 24px;
+}
+
+/* (player-row styles replaced by avatar system) */
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: #5b3f1e;
+  border: none;
+  color: #fff;
+  padding: 10px 22px;
+  border-radius: 20px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  z-index: 999;
+  transition: transform 0.25s ease;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@media(max-width:480px){
+  .mode-row { flex-direction: column; }
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="site-header">
+  <h1>四色牌金額統計</h1>
+</div>
+
+<div class="page">
+
+  <!-- ═══ ① PLAYERS ═══ -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">① 玩家設定</span>
+      <span style="font-size:11px;color:var(--text3);letter-spacing:1px">點圖示切換是否參加本局</span>
+    </div>
+    <div class="card-body">
+      <div class="avatar-row" id="avatarRow"></div>
+    </div>
+  </div>
+
+  <!-- ═══ ② RECORD ═══ -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">② 記錄這局</span>
+      <span id="roundCounter" style="font-size:12px;color:var(--text3);letter-spacing:1px">第 1 局</span>
+    </div>
+    <div class="card-body">
+
+      <div class="mode-row">
+        <button class="mode-btn shot-btn" id="modeShotBtn" onclick="setMode('shot')">放槍</button>
+        <button class="mode-btn solo-btn" id="modeSoloBtn" onclick="setMode('solo')">獨贏</button>
+      </div>
+
+      <div class="mode-desc" id="modeDesc"></div>
+
+      <!-- STEP 1 -->
+      <div class="step-label">STEP 1 · 選擇贏家</div>
+      <div class="chip-grid" id="winnerGrid"></div>
+
+      <div class="amount-row">
+        <span class="amount-label" id="amountLabel">贏得金額</span>
+        <input type="number" class="amount-input" id="amountInput" placeholder="0" min="0" oninput="updatePreview()">
+      </div>
+
+      <!-- STEP 2 (shot only) -->
+      <div id="loserSection">
+        <div class="step-div">STEP 2 · 選擇輸家</div>
+        <div class="chip-grid" id="loserGrid"></div>
+      </div>
+
+      <!-- PREVIEW -->
+      <div class="preview-box">
+        <div class="preview-title">本局預覽</div>
+        <div id="previewRows" style="color:var(--text3);font-size:12px;letter-spacing:1px">請先選擇玩家與金額</div>
+      </div>
+
+      <div class="record-actions">
+        <button class="btn btn-gold" onclick="commitRound()" style="flex:1;font-size:15px;padding:12px">✓ 記錄這局</button>
+        <button class="btn btn-ghost" onclick="resetForm()">清除</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ ③ STATS ═══ -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">③ 輸贏統計</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" onclick="exportImage()" style="padding:6px 12px;font-size:12px">匯出圖片</button>
+        <button class="btn btn-danger" id="resetBtn" onclick="resetAll()" style="padding:6px 12px;font-size:12px">重置</button>
+      </div>
+    </div>
+    <div class="card-body" id="statsBody" style="padding:0">
+      <div style="text-align:center;color:var(--text3);font-size:13px;padding:20px 0;letter-spacing:1px">尚未開始記錄</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PALETTE = [
+  '#d94f4f','#4caf7a','#e8b422','#5b9bd4',
+  '#c97cd4','#e8904a','#4ac9c9','#9aad5a',
+  '#d4a07a','#7ab4d4'
+];
+
+// Emoji icons for avatars
+const AVATARS = ['😄','😎','🤠','🎩','🦊','🐼','🐯','🦁','🐸','🦄'];
+
+let players  = [];   // {name, color, icon, active}
+let rounds   = [];   // {type, scores:{name:num}}
+let mode     = 'shot';
+let winnerId = null;
+let loserId  = null;
+
+// ── Persist ──
+function saveData() {
+  localStorage.setItem('4color_players', JSON.stringify(players));
+  localStorage.setItem('4color_rounds',  JSON.stringify(rounds));
+}
+
+function loadData() {
+  try {
+    const p = localStorage.getItem('4color_players');
+    const r = localStorage.getItem('4color_rounds');
+    if (p) players = JSON.parse(p);
+    if (r) rounds  = JSON.parse(r);
+  } catch(e) {}
+}
+
+// ── Bootstrap ──
+loadData();
+if (!players.length) {
+  ['玩家1','玩家2','玩家3','玩家4'].forEach((n,i) =>
+    players.push({name:n, color:PALETTE[i], icon:AVATARS[i], active:true}));
+}
+
+renderAvatars();
+setMode('shot');
+document.getElementById('roundCounter').textContent = `第 ${rounds.length+1} 局`;
+renderStats();
+
+// ── SECTION 1: Avatar system ──
+function renderAvatars() {
+  const row = document.getElementById('avatarRow');
+  row.innerHTML = players.map((p,i) => `
+    <div class="avatar-wrap ${p.active?'active':'inactive'}" id="avwrap${i}">
+      <div class="avatar-circle" onclick="togglePlayer(${i})">
+        <span class="avatar-initial">${escHtml(p.name)}</span>
+        <div class="avatar-off-badge">✕</div>
+      </div>
+      <button class="avatar-del" onclick="removePlayer(${i})" title="移除玩家">✕</button>
+      <div class="avatar-name">
+        <input type="text" value="${escHtml(p.name)}" maxlength="6"
+          oninput="updatePlayerName(${i}, this.value)"
+          onclick="event.stopPropagation()">
+      </div>
+    </div>
+  `).join('') + `
+    <div class="avatar-add-wrap">
+      <button class="avatar-add" onclick="addPlayer()" title="新增玩家">＋</button>
+      <span class="avatar-add-label">新增</span>
+    </div>
+  `;
+}
+
+function hexBg(hex) {
+  // Convert hex to rgba with low opacity for background
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},0.22)`;
+}
+
+function togglePlayer(i) {
+  players[i].active = !players[i].active;
+  saveData();
+  renderAvatars();
+  applyPlayers();
+}
+
+function addPlayer() {
+  const idx = players.length;
+  players.push({
+    name: `玩家${idx+1}`,
+    color: PALETTE[idx % PALETTE.length],
+    icon: AVATARS[idx % AVATARS.length],
+    active: true
+  });
+  saveData();
+  renderAvatars();
+  applyPlayers();
+}
+
+function removePlayer(i) {
+  if (players.length <= 2) { showToast('至少需要 2 位玩家'); return; }
+  players.splice(i,1);
+  saveData();
+  renderAvatars();
+  applyPlayers();
+}
+
+function applyPlayers() {
+  winnerId=null; loserId=null;
+  buildSelectors();
+  renderStats();
+}
+
+// helper: active players only
+function activePlayers() {
+  return players.map((p,i)=>({...p,idx:i})).filter(p=>p.active);
+}
+
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+
+function updatePlayerName(i, val) {
+  players[i].name = val.trim() || `玩家${i+1}`;
+  const el = document.getElementById(`avwrap${i}`);
+  if (el) el.querySelector('.avatar-initial').textContent = players[i].name;
+  saveData();
+}
+
+// ── SECTION 2 ──
+function setMode(m) {
+  mode=m; winnerId=null; loserId=null;
+  document.getElementById('modeShotBtn').className = 'mode-btn shot-btn' + (m==='shot'?' active':'');
+  document.getElementById('modeSoloBtn').className = 'mode-btn solo-btn' + (m==='solo'?' active':'');
+  document.getElementById('modeDesc').innerHTML = m==='shot'
+    ? '<b>放槍</b>：一人贏、一人輸。先選贏家並輸入金額，再點選輸家（輸家自動帶入相同金額）。'
+    : '<b>獨贏</b>：一人贏、其他人平均支付。輸入每人支付金額，贏家總收入＝每人支付×輸家人數。';
+  document.getElementById('amountLabel').textContent = m==='shot' ? '贏得金額' : '每人支付';
+  document.getElementById('loserSection').style.display = m==='shot' ? '' : 'none';
+  buildSelectors();
+  updatePreview();
+}
+
+function buildSelectors() {
+  const active = activePlayers();
+  document.getElementById('winnerGrid').innerHTML = active.map((p) =>
+    `<button class="chip ${winnerId===p.idx?'win':''}" onclick="selectWinner(${p.idx})">
+      ${escHtml(p.name)}
+    </button>`
+  ).join('');
+
+  document.getElementById('loserGrid').innerHTML = active.map((p) => {
+    const disabled = p.idx===winnerId;
+    return `<button class="chip ${loserId===p.idx?'lose':''}" onclick="selectLoser(${p.idx})"
+      ${disabled?'disabled':''}>
+      ${escHtml(p.name)}
+    </button>`;
+  }).join('');
+}
+
+function selectWinner(i) {
+  winnerId = winnerId===i ? null : i;
+  if (loserId===winnerId) loserId=null;
+  buildSelectors();
+  updatePreview();
+}
+
+function selectLoser(i) {
+  if (i===winnerId) return;
+  loserId = loserId===i ? null : i;
+  buildSelectors();
+  updatePreview();
+}
+
+function updatePreview() {
+  const amt = parseFloat(document.getElementById('amountInput').value)||0;
+  const scores = computeScores(amt);
+  const box = document.getElementById('previewRows');
+  if (!scores) {
+    box.innerHTML = '<div style="color:var(--text3);font-size:12px;letter-spacing:1px">請先選擇玩家與金額</div>';
+    return;
+  }
+  box.innerHTML = activePlayers().map(p => {
+    const v = scores[p.name]||0;
+    const cls = v>0?'pos':v<0?'neg':'zero';
+    return `<div class="preview-row">
+      <span class="preview-name">${escHtml(p.name)}</span>
+      <span class="preview-amount ${cls}">${v>0?'+':''}${v}</span>
+    </div>`;
+  }).join('');
+}
+
+function computeScores(amt) {
+  if (winnerId===null || amt<=0) return null;
+  const active = activePlayers();
+  const winner = players[winnerId];
+  if (!winner || !winner.active) return null;
+
+  const scores = {};
+  active.forEach(p => scores[p.name]=0);
+
+  if (mode==='shot') {
+    if (loserId===null) return null;
+    const loser = players[loserId];
+    if (!loser || !loser.active) return null;
+    scores[winner.name] = +amt;
+    scores[loser.name]  = -amt;
+  } else {
+    // solo: input = each person pays, winner gets amt * number of losers
+    const others = active.filter(p=>p.idx!==winnerId);
+    if (!others.length) return null;
+    const winTotal = Math.round(amt * others.length * 100) / 100;
+    scores[winner.name] = +winTotal;
+    others.forEach(p => scores[p.name] = -amt);
+  }
+  return scores;
+}
+
+function commitRound() {
+  const amt = parseFloat(document.getElementById('amountInput').value)||0;
+  const scores = computeScores(amt);
+  if (!scores) {
+    showToast(mode==='shot' ? '請選擇贏家、輸家及金額' : '請選擇贏家及金額');
+    return;
+  }
+  rounds.push({type:mode, scores, amt});
+  saveData();
+  renderStats();
+  resetForm();
+  document.getElementById('roundCounter').textContent = `第 ${rounds.length+1} 局`;
+  showToast(`✓ 第 ${rounds.length} 局已記錄`);
+}
+
+function resetForm() {
+  winnerId=null; loserId=null;
+  document.getElementById('amountInput').value='';
+  buildSelectors();
+  updatePreview();
+}
+
+function deleteRound(i) {
+  rounds.splice(i,1);
+  saveData();
+  renderStats();
+  document.getElementById('roundCounter').textContent = `第 ${rounds.length+1} 局`;
+  showToast('已刪除該筆記錄');
+}
+
+// ── SECTION 3 ──
+function renderStats() {
+  const totals = {};
+  players.forEach(p => totals[p.name]=0);
+  rounds.forEach(r => players.forEach(p => {
+    totals[p.name] = Math.round(((totals[p.name]||0)+(r.scores[p.name]||0))*100)/100;
+  }));
+
+  const colH = players.map(p=>`<th>${escHtml(p.name)}</th>`).join('');
+
+  const bodyRows = rounds.length===0
+    ? `<tr><td colspan="${players.length+3}" class="empty-row">尚未有任何記錄</td></tr>`
+    : rounds.map((r,i) => {
+        const badge = r.type==='shot'
+          ? '<span class="type-badge badge-shot">放槍</span>'
+          : '<span class="type-badge badge-solo">獨贏</span>';
+        const cells = players.map(p=>{
+          const v=r.scores[p.name]||0;
+          const cls=v>0?'pos':v<0?'neg':'zero';
+          return `<td class="${cls}">${v>0?'+':''}${v===0?'-':v}</td>`;
+        }).join('');
+        return `<tr>
+          <td>${i+1}</td>
+          <td style="text-align:left">${badge}</td>
+          ${cells}
+          <td><button class="del-btn" onclick="deleteRound(${i})">✕</button></td>
+        </tr>`;
+      }).join('');
+
+  const footCells = players.map(p=>{
+    const v=totals[p.name];
+    const cls=v>0?'pos':v<0?'neg':'zero';
+    return `<td class="${cls}">${v>0?'+':''}${v}</td>`;
+  }).join('');
+
+  document.getElementById('statsBody').innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left">#</th>
+            <th style="text-align:left">類型</th>
+            ${colH}
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+        ${rounds.length>0?`<tfoot><tr>
+          <td colspan="2" style="text-align:left;letter-spacing:2px;font-size:11px">TOTAL</td>
+          ${footCells}<td></td>
+        </tr></tfoot>`:''}
+      </table>
+    </div>
+  `;
+}
+
+function exportImage() {
+  if (!rounds.length) { showToast('尚無記錄可匯出'); return; }
+
+  // Compute totals
+  const totals = {};
+  players.forEach(p => totals[p.name] = 0);
+  rounds.forEach(r => players.forEach(p => {
+    totals[p.name] = Math.round(((totals[p.name]||0) + (r.scores[p.name]||0)) * 100) / 100;
+  }));
+
+  // Layout constants
+  const PAD = 32;
+  const ROW_H = 48;
+  const HEADER_H = 52;
+  const TITLE_H = 80;
+  const FOOTER_H = 52;
+  const scale = 2;
+
+  // Dynamic column widths based on player count
+  const numW = 36;
+  const typeW = 58;
+  const playerW = Math.max(72, 90 - players.length * 2); // shrink slightly for more players
+  const totalW = numW + typeW + playerW * players.length;
+  const W = totalW + PAD * 2;
+  const H = TITLE_H + HEADER_H + ROW_H * rounds.length + ROW_H + FOOTER_H + PAD;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  // Background
+  ctx.fillStyle = '#f0ebe3';
+  ctx.fillRect(0, 0, W, H);
+
+  // Card
+  const cardX = PAD / 2, cardY = PAD / 2;
+  const cardW = W - PAD, cardH = H - PAD / 2;
+  ctx.fillStyle = '#ffffff';
+  roundRect(ctx, cardX, cardY, cardW, cardH, 16);
+  ctx.fill();
+
+  // Title bar
+  ctx.fillStyle = '#5b3f1e';
+  roundRectTop(ctx, cardX, cardY, cardW, TITLE_H, 16);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `bold 20px "Noto Sans TC", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('四色牌金額統計', W / 2, cardY + TITLE_H / 2 - 8);
+
+  ctx.font = `12px "Noto Sans TC", sans-serif`;
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.fillText(new Date().toLocaleDateString('zh-TW'), W / 2, cardY + TITLE_H / 2 + 14);
+
+  // Column x positions
+  const tableX = cardX + PAD / 2;
+  function colX(i) {
+    if (i === 0) return tableX;
+    if (i === 1) return tableX + numW;
+    return tableX + numW + typeW + (i - 2) * playerW;
+  }
+  function colW(i) {
+    if (i === 0) return numW;
+    if (i === 1) return typeW;
+    return playerW;
+  }
+
+  // Table header
+  const thY = cardY + TITLE_H;
+  ctx.fillStyle = '#f7f3ee';
+  ctx.fillRect(cardX, thY, cardW, HEADER_H);
+
+  ctx.font = `bold 13px "Noto Sans TC", sans-serif`;
+  ctx.fillStyle = '#5b3f1e';
+  ctx.textBaseline = 'middle';
+
+  // # header
+  ctx.textAlign = 'center';
+  ctx.fillText('#', colX(0) + colW(0) / 2, thY + HEADER_H / 2);
+  // 類型 header
+  ctx.fillText('類型', colX(1) + colW(1) / 2, thY + HEADER_H / 2);
+  // Player headers
+  players.forEach((p, pi) => {
+    ctx.fillText(p.name, colX(pi + 2) + colW(pi + 2) / 2, thY + HEADER_H / 2);
+  });
+
+  // Header divider
+  ctx.strokeStyle = '#ddd5c8';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cardX, thY + HEADER_H);
+  ctx.lineTo(cardX + cardW, thY + HEADER_H);
+  ctx.stroke();
+
+  // Rows
+  rounds.forEach((r, i) => {
+    const ry = thY + HEADER_H + i * ROW_H;
+    if (i % 2 === 1) {
+      ctx.fillStyle = '#faf7f4';
+      ctx.fillRect(cardX, ry, cardW, ROW_H);
+    }
+
+    // Row number
+    ctx.font = `13px "Noto Sans TC", sans-serif`;
+    ctx.fillStyle = '#a89880';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(i + 1, colX(0) + colW(0) / 2, ry + ROW_H / 2);
+
+    // Type badge
+    const typeLabel = r.type === 'shot' ? '放槍' : '獨贏';
+    const badgeColor = r.type === 'shot' ? '#d94f4f' : '#c07800';
+    const badgeBg   = r.type === 'shot' ? 'rgba(217,79,79,0.12)' : 'rgba(192,120,0,0.12)';
+    const bw = typeW - 10, bh = 24;
+    const bx = colX(1) + (typeW - bw) / 2;
+    const by = ry + (ROW_H - bh) / 2;
+    ctx.fillStyle = badgeBg;
+    roundRect(ctx, bx, by, bw, bh, 5);
+    ctx.fill();
+    ctx.fillStyle = badgeColor;
+    ctx.font = `bold 12px "Noto Sans TC", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(typeLabel, colX(1) + typeW / 2, ry + ROW_H / 2);
+
+    // Player scores
+    players.forEach((p, pi) => {
+      const v = r.scores[p.name] || 0;
+      ctx.fillStyle = v > 0 ? '#3aaa6e' : v < 0 ? '#d94f4f' : '#c8bfb5';
+      ctx.font = `${v !== 0 ? 'bold ' : ''}13px "Noto Sans TC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(v > 0 ? `+${v}` : v === 0 ? '-' : `${v}`, colX(pi + 2) + colW(pi + 2) / 2, ry + ROW_H / 2);
+    });
+
+    // Row divider
+    ctx.strokeStyle = '#ede8e0';
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(cardX, ry + ROW_H);
+    ctx.lineTo(cardX + cardW, ry + ROW_H);
+    ctx.stroke();
+  });
+
+  // Total row
+  const totalY = thY + HEADER_H + rounds.length * ROW_H;
+  ctx.fillStyle = '#f0ebe3';
+  ctx.fillRect(cardX, totalY, cardW, ROW_H);
+
+  ctx.strokeStyle = '#ccc3b5';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cardX, totalY);
+  ctx.lineTo(cardX + cardW, totalY);
+  ctx.stroke();
+
+  ctx.font = `bold 12px "Noto Sans TC", sans-serif`;
+  ctx.fillStyle = '#5b3f1e';
+  ctx.textAlign = 'center';
+  ctx.fillText('合計', colX(0) + (numW + typeW) / 2, totalY + ROW_H / 2);
+
+  players.forEach((p, pi) => {
+    const v = totals[p.name];
+    ctx.fillStyle = v > 0 ? '#3aaa6e' : v < 0 ? '#d94f4f' : '#a89880';
+    ctx.font = `bold 14px "Noto Sans TC", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(v > 0 ? `+${v}` : v === 0 ? '-' : `${v}`, colX(pi + 2) + colW(pi + 2) / 2, totalY + ROW_H / 2);
+  });
+
+  // Footer
+  const footY = totalY + ROW_H;
+  ctx.font = `12px "Noto Sans TC", sans-serif`;
+  ctx.fillStyle = '#a89880';
+  ctx.textAlign = 'center';
+  ctx.fillText(`共 ${rounds.length} 局`, W / 2, footY + FOOTER_H / 2);
+
+  // Show image overlay for iOS long-press save
+  const dataUrl = canvas.toDataURL('image/png');
+  const existing = document.getElementById('imgOverlay');
+  if (existing) existing.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'imgOverlay';
+  overlay.style.cssText = `
+    position:fixed; inset:0; background:rgba(0,0,0,0.75);
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:center; z-index:9999; padding:20px;
+    overflow-y:auto;
+  `;
+
+  const hint = document.createElement('div');
+  hint.style.cssText = `
+    color:#fff; font-size:15px; margin-bottom:14px;
+    font-family:'Noto Sans TC',sans-serif;
+    text-align:center; line-height:1.7; flex-shrink:0;
+  `;
+  hint.textContent = '長按圖片 → 儲存到照片';
+
+  const img = document.createElement('img');
+  img.src = dataUrl;
+  img.style.cssText = `
+    max-width:100%; max-height:65vh; object-fit:contain;
+    border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.4);
+    display:block;
+  `;
+
+  const closeBtn = document.createElement('button');
+  closeBtn.textContent = '關閉';
+  closeBtn.style.cssText = `
+    margin-top:18px; padding:10px 36px; flex-shrink:0;
+    background:#fff; color:#5b3f1e;
+    border:none; border-radius:20px;
+    font-size:15px; font-weight:700;
+    font-family:'Noto Sans TC',sans-serif; cursor:pointer;
+  `;
+  closeBtn.onclick = () => overlay.remove();
+  overlay.appendChild(hint);
+  overlay.appendChild(img);
+  overlay.appendChild(closeBtn);
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+  document.body.appendChild(overlay);
+}
+
+// Canvas helpers
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function roundRectTop(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h);
+  ctx.lineTo(x, y + h);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+let resetPending = false;
+let resetTimer = null;
+
+function resetAll() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetPending) {
+    resetPending = true;
+    btn.textContent = '確認重置？';
+    btn.style.background = 'rgba(217,79,79,0.35)';
+    resetTimer = setTimeout(() => {
+      resetPending = false;
+      btn.textContent = '重置';
+      btn.style.background = '';
+    }, 3000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetPending = false;
+  btn.textContent = '重置';
+  btn.style.background = '';
+
+  localStorage.removeItem('4color_players');
+  localStorage.removeItem('4color_rounds');
+  rounds = [];
+  players = [];
+  ['玩家1','玩家2','玩家3','玩家4'].forEach((n,i)=>
+    players.push({name:n, color:PALETTE[i], icon:AVATARS[i], active:true}));
+  winnerId = null; loserId = null;
+  renderAvatars();
+  setMode('shot');
+  document.getElementById('roundCounter').textContent = '第 1 局';
+  renderStats();
+  showToast('已重置');
+}
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+</script>
+</body>
+</html>
